@@ -11,3 +11,79 @@ const examplePrompts = [
     "A Japanese shrine during cherry blossom season with lanterns and misty mountains",
 ];
 
+const promptInput = document.querySelector('.prompt-input');
+const promptBtn = document.querySelector('.prompt-btn');
+const generatedBtn = document.querySelector('.generate-btn');
+
+
+const themeToggle = document.querySelector('.theme-toggle');
+
+const form = document.querySelector('.prompt-form');
+const imageCard = document.querySelector('.img-card');
+const resultImg = document.querySelector('.result-img');
+
+const setClassToThemeIcon = (isDarkTheme) => {
+    themeToggle.querySelector('i').className = isDarkTheme
+        ? 'fa-solid fa-sun'
+        : 'fa-solid fa-moon';
+};
+
+themeToggle.addEventListener('click', () => {
+    const isDarkTheme = document.body.classList.toggle('dark-theme');
+    localStorage.setItem('theme', isDarkTheme ? 'dark' : 'light');
+    setClassToThemeIcon(isDarkTheme);
+});
+
+const initStartTheme = () => {
+    const savedTheme = localStorage.getItem('theme');
+    const isDarkTheme = savedTheme === 'dark';
+    if (isDarkTheme) {
+        document.body.classList.add('dark-theme');
+    }
+    setClassToThemeIcon(isDarkTheme);
+};
+
+const startLoading = () => {
+    imageCard.classList.add('loading');
+    generatedBtn.disabled = true;
+}
+
+const endLoading = () => {
+    imageCard.classList.remove('loading');
+    generatedBtn.disabled = false;
+}
+
+initStartTheme();
+
+promptBtn.addEventListener('click', () => {
+    const prompt = examplePrompts[Math.floor(Math.random() * examplePrompts.length)];
+    promptInput.value = prompt;
+    promptInput.focus();
+})
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    console.log('Сработало');
+    const formData = new FormData(e.target);
+    const objData = Object.fromEntries(formData.entries());
+    console.log(objData);
+    handleGenerateImage(objData);
+})
+
+const handleGenerateImage = async (objFormData) => {
+    const text = Object.entries(objFormData).map(([key, value]) => `${key}: ${value}`).join('. ');
+    console.log(text);
+    startLoading();
+    const response = await axios.get(
+        `https://gen.pollinations.ai/image/${encodeURIComponent(text)}?model=black-forest-labs/flux.1-schnell`, 
+        {
+            headers: {
+                Authorization: `Bearer sk_lOgt9qCx7vBoXTJ3mtDrMCBf53odUY5Q` 
+            },
+            responseType: 'blob'
+        }
+    );
+    const newImageUrl = URL.createObjectURL(response.data);
+    resultImg.src = newImageUrl;
+    endLoading();
+}
