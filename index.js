@@ -75,10 +75,10 @@ const handleGenerateImage = async (objFormData) => {
     console.log(text);
     startLoading();
     const response = await axios.get(
-        `https://gen.pollinations.ai/image/${encodeURIComponent(text)}?model=black-forest-labs/flux.1-schnell`, 
+        `https://gen.pollinations.ai/image/${encodeURIComponent(text)}?model=black-forest-labs/flux.1-schnell`,
         {
             headers: {
-                Authorization: `Bearer sk_lOgt9qCx7vBoXTJ3mtDrMCBf53odUY5Q` 
+                Authorization: "Bearer sk_OLehrAB4GRhXXzWmpimOTC3Vvr6K9yRO" 
             },
             responseType: 'blob'
         }
